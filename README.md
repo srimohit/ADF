@@ -1,4 +1,10 @@
+<img src="assets/banner.svg" alt="Incremental load that copies only rows after the last watermark" width="100%">
+
 # Azure Data Factory Pipelines
+
+![Azure Data Factory](https://img.shields.io/badge/Azure%20Data%20Factory-0078D4?style=flat-square)
+![Azure SQL](https://img.shields.io/badge/Azure%20SQL-0078D4?style=flat-square)
+![ADLS Gen2](https://img.shields.io/badge/ADLS%20Gen2-0078D4?style=flat-square)
 
 A collection of Azure Data Factory (ADF) pipelines that practise common data engineering patterns: incremental loads, metadata-driven copies, on-premises to cloud copies and mapping data flows.
 
@@ -20,10 +26,14 @@ The mapping data flows cover select, filter, sort, join, conditional split, deri
 
 ## How the incremental load works
 
-```
-Lookup: last watermark ---+
-                          +--> Copy: only rows changed between the two --> Stored procedure: save the new watermark
-Lookup: newest timestamp -+
+```mermaid
+flowchart LR
+    o["Lookup<br/>last watermark"] --> c["Copy only rows<br/>changed in between"]
+    n["Lookup<br/>newest timestamp"] --> c
+    c -->|on success| s["Stored procedure<br/>saves new watermark"]
+    classDef key fill:#4FB3FF,stroke:#4FB3FF,color:#10182B,font-weight:bold
+    classDef warn stroke:#4FB3FF,stroke-width:2px,stroke-dasharray:5 4
+    class c key
 ```
 
 Each run copies only the rows that changed since the previous run. The watermark is updated only after the copy succeeds, so a failed run is picked up again next time.
